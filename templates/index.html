@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div style="font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px;">STANDINGS</div>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead>
+            <tr style="background: #1e293b;">
+                <th style="padding-left: 15px;">#</th>
+                <th>Team</th>
+                <th class="text-center">P</th>
+                <th class="text-center">W-L</th>
+                <th class="text-center" style="padding-right: 15px;">Pts</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for team in leaderboard %}
+            <tr>
+                <td style="padding-left: 15px;" class="rank-{{ loop.index }}">{{ loop.index }}</td>
+                <td style="font-weight: 600; color: white;">{{ team.name }}</td>
+                <td class="text-center">{{ team.stats.played }}</td>
+                <td class="text-center" style="font-size: 0.8rem; color: var(--text-secondary);">
+                    {{ team.stats.wins }}-{{ team.stats.losses }}
+                </td>
+                <td class="text-center" style="padding-right: 15px; font-weight: 700; color: var(--accent-color);">
+                    {{ team.stats.points }}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center" style="padding: 20px; color: var(--text-secondary);">
+                    No teams yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card" id="ai-card"
+    style="border: 1px solid var(--accent-color); position: relative; overflow: hidden; margin-top: 20px;">
+    <div
+        style="background: linear-gradient(90deg, #6366f1, #a855f7); width: 100%; height: 4px; position: absolute; top:0; left:0;">
+    </div>
+    <div class="flex" style="justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <div style="font-weight: 700; color: white;">⚡ AI PERFORMANCE ANALYSIS</div>
+        <button onclick="generateAnalysis()" id="analyzeBtn"
+            style="background: #ffffff20; border: 1px solid #ffffff40; color: white; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
+            Generate
+        </button>
+    </div>
+    <div id="ai-content" style="font-size: 0.9rem; line-height: 1.5; color: #e2e8f0;">
+        <div style="color: var(--text-secondary); font-style: italic;">
+            Click 'Generate' to get a Gemini Pro summary of the session so far.
+        </div>
+    </div>
+</div>
+
+<div style="font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); margin: 25px 0 10px;">RECENT ACTION</div>
+
+{% for match in recent_matches %}
+<div class="card" style="padding: 10px 15px; margin-bottom: 8px;">
+    <div class="flex">
+        <div class="flex-1"
+            style="font-size: 0.9rem; font-weight: 600; {{ 'color: var(--accent-color);' if match.score1 > match.score2 else '' }}">
+            {{ match.t1_name }}
+        </div>
+        <div style="background: #0f172a; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700;">
+            {{ match.score1 }}-{{ match.score2 }}
+        </div>
+        <div class="flex-1 text-right"
+            style="font-size: 0.9rem; font-weight: 600; {{ 'color: var(--accent-color);' if match.score2 > match.score1 else '' }}">
+            {{ match.t2_name }}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center text-sub">No recent matches.</div>
+{% endfor %}
+
+<script>
+    async function generateAnalysis() {
+        const passkey = prompt("Please enter the AI Passkey:");
+        if (!passkey) return;
+
+        const btn = document.getElementById('analyzeBtn');
+        const content = document.getElementById('ai-content');
+
+        btn.disabled = true;
+        btn.textContent = 'Thinking...';
+        content.innerHTML = '<div class="text-center" style="padding: 10px;">✨ Analyzing match data...</div>';
+
+        try {
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ passkey: passkey })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                content.innerHTML = data.analysis;
+                btn.textContent = 'Refresh';
+            } else {
+                content.innerHTML = `<div style="color: var(--danger-color)">Error: ${data.error || 'Unknown error'}</div>`;
+                btn.textContent = 'Retry';
+            }
+        } catch (e) {
+            content.innerHTML = `<div style="color: var(--danger-color)">Network Error</div>`;
+            btn.textContent = 'Retry';
+        }
+        btn.disabled = false;
+    }
+</script>
+{% endblock %}

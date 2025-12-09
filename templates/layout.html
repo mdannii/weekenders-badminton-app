@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekenders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <div class="app-header">
+            <div class="brand">Weekenders</div>
+            <a href="{{ url_for('manage_sessions') }}" style="text-decoration: none;">
+                <div class="session-badge">
+                    {{ g.current_session.name if g.current_session else 'Select Session' }} ▾
+                </div>
+            </a>
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('index') }}" class="nav-item {{ 'active' if request.endpoint == 'index' else '' }}">
+            <span>🏆</span>
+            League
+        </a>
+        <a href="{{ url_for('matches') }}" class="nav-item {{ 'active' if request.endpoint == 'matches' else '' }}">
+            <span>🏸</span>
+            Matches
+        </a>
+        <a href="{{ url_for('teams') }}" class="nav-item {{ 'active' if request.endpoint == 'teams' else '' }}">
+            <span>👔</span>
+            Teams
+        </a>
+        <a href="{{ url_for('players') }}" class="nav-item {{ 'active' if request.endpoint == 'players' else '' }}">
+            <span>👥</span>
+            Players
+        </a>
+    </nav>
+</body>
+
+</html>

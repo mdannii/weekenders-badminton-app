@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card">
+    <form action="{{ url_for('players') }}" method="POST" class="flex">
+        <input type="hidden" name="action" value="add">
+        <input type="text" name="name" placeholder="Add Player Name..." required autocomplete="off"
+            style="margin-bottom: 0;">
+        <button type="submit" class="btn-primary" style="width: auto; padding: 10px 15px;">+</button>
+    </form>
+</div>
+
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <tbody>
+            {% for player in players %}
+            <tr>
+                <td style="padding-left: 15px; font-weight: 500;">
+                    <form action="{{ url_for('players') }}" method="POST" id="edit-{{player._id}}" style="margin: 0;">
+                        <input type="hidden" name="action" value="edit">
+                        <input type="hidden" name="id" value="{{ player._id }}">
+                        <input type="text" name="name" value="{{ player.name }}"
+                            style="background: transparent; border: none; color: white; padding: 0; margin: 0; font-size: 0.95rem; width: 100%;">
+                    </form>
+                </td>
+                <td style="text-align: right; width: 80px; padding-right: 15px;">
+                    <div class="flex" style="justify-content: flex-end;">
+                        <!-- Save hidden button, trigger on Enter? Or just a small button -->
+
+                        <form action="{{ url_for('players') }}" method="POST" onsubmit="return confirm('Delete?');"
+                            style="margin: 0;">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id" value="{{ player._id }}">
+                            <button type="submit"
+                                style="background: transparent; color: var(--danger-color); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Del</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2" class="text-center text-sub" style="padding: 20px;">No players.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

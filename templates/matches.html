@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card" style="padding: 10px;">
+    <input type="text" id="matchSearch" placeholder="Search player..." onkeyup="filterMatches()"
+        style="margin-bottom: 0;">
+</div>
+
+<div id="upcomingList">
+    <div style="font-size: 0.8rem; color: var(--text-secondary); margin: 10px 0 5px;">UPCOMING</div>
+    {% for match in upcoming %}
+    <div class="card match-item" data-players="{{ match.t1_name }} {{ match.t2_name }}"
+        style="padding: 10px; border-left: 3px solid var(--accent-color);">
+        <form action="{{ url_for('matches') }}" method="POST" class="flex">
+            <input type="hidden" name="match_id" value="{{ match.id }}">
+
+            <div class="flex-1" style="font-weight: 600; font-size: 0.9rem;">{{ match.t1_name }}</div>
+
+            <div class="flex" style="gap: 4px;">
+                <input type="number" name="score1" placeholder="0"
+                    style="width: 35px; padding: 6px; text-align: center; margin: 0;">
+                <span style="color: var(--text-secondary);">-</span>
+                <input type="number" name="score2" placeholder="0"
+                    style="width: 35px; padding: 6px; text-align: center; margin: 0;">
+            </div>
+
+            <div class="flex-1 text-right" style="font-weight: 600; font-size: 0.9rem;">{{ match.t2_name }}</div>
+
+            <button type="submit" class="btn-primary btn-sm" style="margin-left: 5px;">✓</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="text-center text-sub" style="padding: 20px;">No upcoming fixtures.</div>
+    {% endfor %}
+</div>
+
+<div id="playedList">
+    <div style="font-size: 0.8rem; color: var(--text-secondary); margin: 20px 0 5px;">FINISHED</div>
+    {% for match in played %}
+    <div class="card match-item" data-players="{{ match.t1_name }} {{ match.t2_name }}"
+        style="padding: 10px; opacity: 0.8;">
+        <div class="flex">
+            <div class="flex-1"
+                style="font-size: 0.9rem; {{ 'color: var(--accent-color);' if match.score1 > match.score2 else '' }}">{{
+                match.t1_name }}</div>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div
+                    style="font-weight: 700; background: #0f172a; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">
+                    {{ match.score1 }} - {{ match.score2 }}
+                </div>
+                <form action="{{ url_for('matches') }}" method="POST" style="margin: 0;"
+                    onsubmit="return confirm('Undo this match result?');">
+                    <input type="hidden" name="action" value="undo">
+                    <input type="hidden" name="match_id" value="{{ match.id }}">
+                    <button type="submit"
+                        style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.2rem;"
+                        title="Undo Result">
+                        ↺
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex-1 text-right"
+                style="font-size: 0.9rem; {{ 'color: var(--accent-color);' if match.score2 > match.score1 else '' }}">{{
+                match.t2_name }}</div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center text-sub">No results yet.</div>
+    {% endfor %}
+</div>
+
+<script>
+    function filterMatches() {
+        let input = document.getElementById('matchSearch');
+        let filter = input.value.toLowerCase();
+        let cards = document.getElementsByClassName('match-item');
+
+        for (let i = 0; i < cards.length; i++) {
+            let players = cards[i].getAttribute('data-players').toLowerCase();
+            if (players.indexOf(filter) > -1) {
+                cards[i].style.display = "";
+            } else {
+                cards[i].style.display = "none";
+            }
+        }
+    }
+</script>
+{% endblock %}

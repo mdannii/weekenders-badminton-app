@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="font-weight: 700; margin-bottom: 10px; font-size: 0.9rem;">NEW PAIRING</div>
+    <form action="{{ url_for('teams') }}" method="POST">
+        <div class="flex" style="gap: 10px;">
+            <div class="flex-1">
+                <select name="p1" required style="margin-bottom: 0;">
+                    <option value="" disabled selected>Player 1</option>
+                    {% for p in players %}
+                    <option value="{{ p._id }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex-1">
+                <select name="p2" required style="margin-bottom: 0;">
+                    <option value="" disabled selected>Player 2</option>
+                    {% for p in players %}
+                    <option value="{{ p._id }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn-primary mt-2">Create & Match Up</button>
+    </form>
+</div>
+
+<div style="font-size: 0.8rem; color: var(--text-secondary); margin: 15px 0 5px;">CURRENT ROSTER</div>
+{% for team in teams %}
+<div class="card" style="padding: 12px; display: flex; justify-content: space-between; align-items: center;">
+    <div style="font-weight: 700;">{{ team.name }}</div>
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+            {{ team.stats.wins }}W - {{ team.stats.losses }}L ({{ team.stats.points }} pts)
+        </div>
+        <form action="{{ url_for('teams') }}" method="POST" style="margin: 0;"
+            onsubmit="return confirm('Revoke this team? All their matches will be deleted.');">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="team_id" value="{{ team.id }}">
+            <button type="submit"
+                style="background: none; border: none; color: var(--danger-color); cursor: pointer; font-size: 1.2rem;">
+                🗑️
+            </button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="text-center text-sub" style="padding: 20px;">No teams in this session.</div>
+{% endfor %}
+{% endblock %}

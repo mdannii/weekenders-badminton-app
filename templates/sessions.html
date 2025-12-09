@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card">
+    <div style="font-weight: 700; color: var(--accent-color); margin-bottom: 10px; font-size: 1.1rem;">ACTIVE SESSION
+    </div>
+    {% if g.current_session %}
+    <div style="font-size: 1.5rem; margin-bottom: 5px;">{{ g.current_session.name }}</div>
+    <div style="color: var(--text-secondary);">{{ g.current_session.date.strftime('%d %b %Y') if g.current_session.date
+        else 'Ongoing' }}</div>
+    {% else %}
+    <div style="color: var(--text-secondary);">No active session selected.</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div style="font-weight: 700; margin-bottom: 15px;">SWITCH SESSION</div>
+    <form action="{{ url_for('manage_sessions') }}" method="POST">
+        <input type="hidden" name="action" value="switch">
+        <select name="session_id" onchange="this.form.submit()">
+            <option value="" disabled selected>Load past session...</option>
+            {% for s in g.all_sessions %}
+            <option value="{{ s._id }}">{{ s.name }} ({{ s.date.strftime('%d/%m') }})</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card">
+    <div style="font-weight: 700; margin-bottom: 15px;">START NEW</div>
+    <form action="{{ url_for('manage_sessions') }}" method="POST">
+        <input type="hidden" name="action" value="new">
+        <input type="text" name="name" placeholder="Name (e.g. 'Saturday League')..." required autocomplete="off">
+        <button type="submit" class="btn-primary">Create & Start</button>
+    </form>
+</div>
+{% endblock %}
